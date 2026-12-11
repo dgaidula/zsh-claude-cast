@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- **Loading is about 14× faster** (304 ms → 22 ms for the shipped table on an
+  M-series MacBook Pro under memory pressure). Building each launcher’s
+  display line ran one `$(…)` subshell per token, and its body one more, so
+  a shell start forked a few hundred times; that was most of a 450 ms
+  interactive zsh start. The quoting helpers now return in the globals
+  `__cc_quoted` and `__cc_display`, and the body is built with `print -v`. The
+  generated functions and `which`/`list` lines are byte-identical to 0.8.0
+  (all 32 compared). Tests unchanged: 198 and 28 pty, all passing.
+
 ## 0.8.0 — 2026-10-18
 
 - **Launchers hold a `caffeinate -i` assertion on macOS.** Long runs were

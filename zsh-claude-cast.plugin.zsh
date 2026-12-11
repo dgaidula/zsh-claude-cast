@@ -75,6 +75,8 @@ typeset -g _CLAUDE_CAST_COMPLETION_DONE=0
 # Pre-declared so `setopt warn_create_global` stays quiet when a launcher's
 # guard (or `doctor`) first populates them from inside a function.
 typeset -g __cc_fm_value                  # scratch: last frontmatter field read
+typeset -g __cc_quoted                    # scratch: last token _claude_cast_quote_display quoted
+typeset -g __cc_display                   # scratch: last line _claude_cast_display_cmdline built
 typeset -gi _CLAUDE_CAST_AGENT_FILES_SEEN # scratch: mapped agent files that exist
 typeset -ga _CLAUDE_CAST_AGENT_RESULTS    # scratch: per-agent check records
 typeset -gA _CLAUDE_CAST_AGENTS_FROM_DEFAULT # agent -> 1 when filled from the shipped default map (not user-set)
@@ -265,28 +267,30 @@ _claude_cast_should_skip() {
 
 # Quotes one token for human-readable display (used by `which`/`list`), not
 # for eval — real launcher bodies are built separately with proper (q@) quoting.
+# Result in the global __cc_quoted, not on stdout: this and the function below
+# run for every token of every launcher at each shell start, and a $(…)
+# subshell per token was most of the shell's startup time (about 300 ms of
+# 450 ms for 30 launchers, 2026-12-11).
 _claude_cast_quote_display() {
   local tok=$1
   if [[ -z "$tok" ]]; then
-    print -r -- "''"
+    __cc_quoted="''"
   elif [[ "$tok" == *[[:space:]]* ]]; then
-    print -r -- "'$tok'"
+    __cc_quoted="'$tok'"
   else
-    print -r -- "$tok"
+    __cc_quoted=$tok
   fi
 }
 
+# Joins the display-quoted tokens into one line, in the global __cc_display.
 _claude_cast_display_cmdline() {
-  local out="" tok first=1
+  local tok
+  local -a parts=()
   for tok in "$@"; do
-    if (( first )); then
-      out="$(_claude_cast_quote_display "$tok")"
-      first=0
-    else
-      out+=" $(_claude_cast_quote_display "$tok")"
-    fi
+    _claude_cast_quote_display "$tok"
+    parts+=("$__cc_quoted")
   done
-  print -r -- "$out"
+  __cc_display="${(j: :)parts}"
 }
 
 # Runs claude with the given arguments — every generated launcher ends here,
@@ -340,10 +344,12 @@ _claude_cast_define_launcher() {
   # _claude_cast_launch_guard); on a mismatch it can abort with a non-zero code.
   # `display` keeps showing the plain `command claude …` line; the caffeinate
   # step happens inside _claude_cast_exec at launch time.
-  local body="$(print -r -- ${(q@)fixed})"
+  local body
+  print -v body -r -- ${(q@)fixed}    # print -v, not $(…): no subshell per launcher
   eval "function $name { _claude_cast_launch_guard || return; _claude_cast_exec $body \"\$@\"; }"
   _CLAUDE_CAST_GENERATED[$name]=1
-  _CLAUDE_CAST_LAUNCHER_CMD[$name]="$(_claude_cast_display_cmdline "${display[@]}")"
+  _claude_cast_display_cmdline "${display[@]}"
+  _CLAUDE_CAST_LAUNCHER_CMD[$name]=$__cc_display
 
   if (( ${+functions[compdef]} )) && (( ${+functions[_claude]} )); then
     compdef _claude "$name" 2>/dev/null
