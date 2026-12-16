@@ -91,7 +91,7 @@ typeset -gA _CLAUDE_CAST_AGENTS_FROM_DEFAULT # agent -> 1 when filled from the s
 # --effort flag at all — required for Haiku 4.5 and older, which error on --effort
 # (Haiku 5.5 is the first Haiku that takes it).
 
-# casting:begin (generated from claude-ops casting.json @ 7e3b5279+uncommitted 2026-11-08 — do not edit by hand)
+# casting:begin (generated from claude-ops casting.json @ 4a07d6ec 2026-11-08 — do not edit by hand)
 # Claude Ultra (formerly Max 20x; the preset key stays max20, which the projector, cast.zsh and CAST_PRESET read) — today's default table.
 _claude_cast_default_table_max20() {
   cat <<'EOF'
