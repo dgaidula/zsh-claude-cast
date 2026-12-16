@@ -112,7 +112,7 @@ Shipped as-is, in `CLAUDE_CAST`, with full model IDs only — see
 | `collaborate` | `claude-fable-5-1[1m]` `high` | `claude-fable-5-1[1m]` `high` | — |
 | `sonnet` | `claude-sonnet-5-5[1m]` `high` | `claude-sonnet-5-5[1m]` `high` | `claude-sonnet-5-5[1m]` `high` |
 
-Generated from the author’s scorecard casting source, commit `4a07d6ec`, as of `2026-11-08`.
+Generated from the author’s scorecard casting source, commit `8a6a2615`, as of `2026-11-08`.
 <!-- casting:end -->
 
 **This default is a snapshot, not a source of truth.** It reflects the
